@@ -159,6 +159,12 @@ select.feld{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmln
 .zi h3{font-size:22px}
 .zi p{font-size:14px;color:var(--moos)}
 .pdf-karte{display:flex;align-items:center;gap:18px;padding:16px 18px;border:1.5px solid var(--linie);border-radius:14px;text-decoration:none;background:#fff;max-width:520px}
+.pdf-dlg{width:min(900px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;padding:0;overflow:hidden}
+.pdf-dlg[open]{display:flex;flex-direction:column}
+.pdf-kopf{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--linie)}
+.pdf-kopf b{flex:1;font-family:var(--serif);font-weight:400;font-size:20px}
+.pdf-kopf a{font-size:15px;color:var(--moos)}
+.pdf-dlg iframe{flex:1;width:100%;border:0;background:#fff}
 .pdf-karte:hover{border-color:var(--tanne);background:var(--lind-hell)}
 .pdf-karte svg{width:44px;height:55px;flex:none}
 .pdf-karte b{display:block;font-size:18px;font-weight:600}
@@ -608,6 +614,10 @@ body.tor-zu > header, body.tor-zu > section, body.tor-zu > main, body.tor-zu > f
 </footer>
 
 <dialog id="dlg" aria-labelledby="dlgTitel"></dialog>
+<dialog id="pdfDlg" class="pdf-dlg" aria-label="Reflexionsfragen">
+  <div class="pdf-kopf"><b>34 Reflexionsfragen</b><a id="pdfNeu" target="_blank" rel="noopener">In neuem Tab öffnen</a><button class="btn klein" type="button" id="pdfZu">Schließen</button></div>
+  <iframe id="pdfRahmen" title="Reflexionsfragen als PDF"></iframe>
+</dialog>
 <div class="leiste" id="leiste" role="status" aria-live="polite" hidden><span id="leisteText"></span><button type="button" id="leisteBtn" hidden>Neu laden</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" id="toastBtn">Rückgängig</button></div>
 
@@ -1235,10 +1245,10 @@ function essenDialog(t, s, m) {
 const BETTEN = ["z1", "z2", "z3", "z4"].flatMap((z) => [z + "/a", z + "/b"]);
 /* Reihenfolge wie bisher: z1 bis z4. Nur die Beschriftung ist neu, die Belegung bleibt gespeichert wie sie ist. */
 const ZIMMER = [
-  { id: "z1", name: "Erdgeschoss",   info: "Neben Wohnzimmer und Küche" },
+  { id: "z1", name: "Erdgeschoss",   info: "" },
   { id: "z2", name: "1. OG klein",   info: "" },
   { id: "z3", name: "1. OG groß",    info: "" },
-  { id: "z4", name: "Dachgeschoss",  info: "Unter den Balken, mit Sofa, Sessel und Schreibtisch" }
+  { id: "z4", name: "Dachgeschoss",  info: "" }
 ];
 function zeichneZimmer() {
   const zi = store.get().zimmer || {};
@@ -1839,6 +1849,22 @@ $("#stammBtn").addEventListener("click", () => {
   $("#torDaten").value = JSON.stringify(s, null, 1);
   torBearbeiten = true; zeichneTor($("#status").dataset.roh);
 });
+
+/* ---------- Reflexionsfragen: am Rechner im Fenster auf der Seite, am Handy im neuen Tab ---------- */
+(function () {
+  const karte = $(".pdf-karte"), d = $("#pdfDlg");
+  if (!karte || !d) return;
+  const handy = matchMedia("(pointer: coarse)").matches;
+  $("#pdfNeu").href = karte.href;
+  karte.addEventListener("click", (e) => {
+    if (handy) return;                       // Handy-Browser zeigen eingebettete PDFs nicht zuverlässig an
+    e.preventDefault();
+    if ($("#pdfRahmen").getAttribute("src") !== karte.href) $("#pdfRahmen").src = karte.href;
+    d.showModal();
+  });
+  $("#pdfZu").addEventListener("click", () => d.close());
+  d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+})();
 
 /* ---------- alles zusammen ---------- */
 function zeichneAlles() {
