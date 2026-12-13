@@ -128,6 +128,44 @@ select.feld{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmln
 .liste li:last-child{border-bottom:0}
 .ding{flex:1;min-width:150px;font-weight:500;overflow-wrap:anywhere}
 .ding small{display:block;font-weight:400;font-size:14px;color:var(--moos)}
+.tab{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4px}
+.tab th{text-align:left;font-size:13px;font-weight:600;color:var(--moos);padding:6px 6px 6px 0;border-bottom:2px solid var(--tanne)}
+.tab td{padding:5px 6px 5px 0;border-bottom:1px solid var(--linie);vertical-align:middle}
+.tab col.c-wer{width:170px}.tab col.c-x{width:52px}
+.zaehler{margin:0 0 4px;font-size:15px;color:var(--moos);font-weight:500;text-align:right}
+.tab tr.neuzeile td{padding-top:10px}
+.tab tr.neuzeile .plus{width:44px;height:40px;border:0;border-radius:10px;background:var(--hagebutte);color:var(--schnee);font-size:24px;line-height:1}
+.tab tr.neuzeile .plus:hover{background:var(--hagebutte-tief)}
+.tab tr.neuzeile select.werwahl{color:var(--tanne);border-style:solid;border-color:var(--linie)}
+.tab th.mitte,.tab td.mitte{text-align:center}
+.tab .text{background:none;border:0;padding:6px 0;text-align:left;font-weight:500;width:100%;overflow-wrap:anywhere}
+.tab .von{display:block;font-size:13px;color:var(--moos);font-weight:400}
+.tab select.werwahl{appearance:none;width:100%;min-height:40px;border:1.5px solid var(--linie);border-radius:999px;padding:6px 26px 6px 12px;font-weight:600;font-size:15px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231F3B2D' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center}
+.tab select.werwahl.hat{background-color:var(--lind);border-color:var(--lind)}
+.tab select.werwahl.dort{background-color:#FFF6D6;border-color:var(--kerze)}
+.tab select.werwahl.offen{color:var(--hagebutte);border-style:dashed;border-color:var(--hagebutte)}
+.tab input[type=checkbox]{width:22px;height:22px;accent-color:var(--tanne)}
+.tab tr.ok .text span{text-decoration:line-through;opacity:.55}
+.tab tr.neuzeile td{border-bottom:0;padding-top:8px}
+.tab tr.neuzeile input{width:100%;font-weight:500;min-height:40px;border:1.5px dashed var(--linie);border-radius:10px;padding:8px 10px;background:transparent}
+.tab tr.neuzeile input:focus{border-style:solid;border-color:var(--tanne);background:#fff;outline:none}
+.meins{margin:0 0 10px;padding:10px 14px;border-radius:10px;background:var(--lind-hell);font-weight:500}
+.meins[hidden]{display:none}
+.doppelt{font-size:14px;color:var(--moos);margin:6px 2px 0}
+.doppelt:empty{display:none}
+.tab tr.neuzeile .neu-was{display:block}
+@media (max-width:520px){
+  .tab thead{display:none}
+  .tab,.tab tbody{display:block}
+  .tab tr{display:grid;grid-template-columns:1fr 46px;column-gap:8px;align-items:center;border-bottom:1px solid var(--linie);padding:6px 0}
+  .tab td{border-bottom:0;padding:0}
+  .tab td:first-child{grid-column:1 / -1}
+  .tab .text{padding:4px 0 6px}
+  .tab td .x,.tab td .plus{display:block;margin-left:auto}
+  .tab tr.neuzeile{border-bottom:0;padding-top:10px;row-gap:8px}
+  .tab tr.neuzeile td:first-child{grid-column:1 / -1}
+  .tab select.werwahl{font-size:15px}
+}
 .gepackt .ding span{text-decoration:line-through;text-decoration-color:var(--lind-tief);opacity:.6}
 .traeger{background:var(--lind);border:0;border-radius:999px;padding:6px 13px;min-height:38px;font-weight:600;font-size:15px}
 .traeger:hover{background:var(--lind-hell)}
@@ -435,28 +473,12 @@ body.tor-zu > header, body.tor-zu > section, body.tor-zu > main, body.tor-zu > f
 <section class="abschnitt" id="mitbringen">
   <div class="wrap">
     <div class="kopf"><div><h2>Mitbringliste</h2>
-    <p class="lead">Schreib auf, was wir brauchen, und trag dich ein, wenn du etwas mitbringst. Was wir erst vor Ort besorgen, landet auf der Einkaufsliste.</p></div>
+    <p class="lead">Unten in jeder Tabelle eine neue Zeile ausfüllen: was, und wer es mitbringt.</p></div>
       <svg class="bild" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="104" rx="52" ry="8" fill="#FBFAF3"/><rect x="18" y="54" width="56" height="48" rx="4" fill="#B5302F"/><rect x="14" y="44" width="64" height="15" rx="4" fill="#8F2222"/><rect x="41" y="44" width="10" height="58" fill="#E2A93B"/><path d="M46 44C34 22 18 30 25 39c4 5 14 5 21 5zM46 44c12-22 28-14 21-5-4 5-14 5-21 5z" fill="#E2A93B"/><rect x="71" y="74" width="34" height="28" rx="3" fill="#1F3B2D"/><rect x="68" y="66" width="40" height="11" rx="3" fill="#2C5240"/><rect x="85" y="66" width="6" height="36" fill="#FBFAF3"/><path d="M88 66c-7-12-16-6-12-1 3 3 8 2 12 1zM88 66c7-12 16-6 12-1-3 3-8 2-12 1z" fill="#FBFAF3"/></svg></div>
     <div class="demo-hinweis" id="demoHinweis" hidden>Die Seite läuft gerade im Demo-Modus: Einträge bleiben nur auf diesem Gerät. Sobald die Datenbank-Adresse eingetragen ist, sehen alle dasselbe.</div>
     <div class="blatt">
-      <div class="neu" id="bringForm">
-        <div><label class="sr" for="bringText">Was brauchen wir?</label>
-          <input class="feld" id="bringText" maxlength="120" placeholder="Was brauchen wir? z. B. Raclette-Käse" autocomplete="off"></div>
-        <div><label class="sr" for="bringKat">Kategorie</label>
-          <select class="feld" id="bringKat"></select></div>
-        <div class="art" id="bringArt" role="group" aria-label="Mitbringen oder vor Ort kaufen">
-          <button type="button" data-art="mit" aria-pressed="true">Bringt jemand mit</button>
-          <button type="button" data-art="dort" aria-pressed="false">Kaufen wir dort</button>
-        </div>
-        <button class="btn" type="button" id="bringBtn">Auf die Liste</button>
-      </div>
-      <div class="filter" role="group" aria-label="Liste filtern">
-        <button type="button" data-f="alle" aria-pressed="true">Alles</button>
-        <button type="button" data-f="offen" aria-pressed="false">Noch offen</button>
-        <button type="button" data-f="ich" aria-pressed="false">Bringe ich mit</button>
-        <button type="button" data-f="kauf" aria-pressed="false">Einkaufsliste</button>
-        <span class="zahl" id="bringZahl"></span>
-      </div>
+      <p class="meins" id="bringMeins" hidden></p>
+      <p class="zaehler" id="bringZahl"></p>
       <div id="bringListe"></div>
     </div>
   </div>
@@ -1063,82 +1085,121 @@ function loesche(pfad, wert, text) {
 }
 
 /* ---------- Mitbringliste ---------- */
-let bringFilter = "alle", bringArt = "mit";
-document.querySelectorAll("#bringArt button").forEach((b) => b.addEventListener("click", () => {
-  bringArt = b.dataset.art;
-  document.querySelectorAll("#bringArt button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-}));
-$("#bringKat").replaceChildren(...KATEGORIEN.map((k) => h("option", { value: k.id }, k.name)));
 /* Knopf und Enter-Taste lösen dieselbe Aktion aus. Bewusst ohne <form>-Absenden. */
 function aktion(knopf, feld, fn) {
   knopf.addEventListener("click", fn);
   if (feld) feld.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); fn(); } });
 }
-aktion($("#bringBtn"), $("#bringText"), () => {
-  const t = $("#bringText").value.trim();
-  if (!t) { $("#bringText").focus(); return; }
-  mitName(() => {
-    const neu = { t, c: $("#bringKat").value, von: ich, ts: Date.now() };
-    if (bringArt === "dort") neu.dort = true;
-    store.schreibe("bring/" + neueId(), neu);
-    $("#bringText").value = ""; $("#bringText").focus();
-  });
-});
-document.querySelectorAll(".filter button").forEach((b) => b.addEventListener("click", () => {
-  bringFilter = b.dataset.f;
-  document.querySelectorAll(".filter button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  if (bringFilter === "ich" && !ich) mitName(zeichneBring); else zeichneBring();
-}));
 
+let bringStand = null;
 function zeichneBring() {
-  const alle = eintraege(store.get().bring).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+  const daten = store.get().bring;
+  const marke = JSON.stringify([daten, LEUTE, ich]);
+  if (marke === bringStand) return;            // nichts geändert: nicht neu zeichnen (Fokus und offene Auswahl bleiben)
+  bringStand = marke;
+  const alle = eintraege(daten).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
   const offen = alle.filter(([, v]) => !v.by && !v.dort).length;
-  const kauf = alle.filter(([, v]) => v.dort).length;
-  $("#bringZahl").textContent = alle.length
-    ? alle.length + (alle.length === 1 ? " Eintrag, " : " Einträge, ") + offen + " noch offen" + (kauf ? ", " + kauf + " für den Einkauf" : "") : "";
-  const sicht = alle.filter(([, v]) =>
-    bringFilter === "offen" ? (!v.by && !v.dort) : bringFilter === "ich" ? v.by === ich : bringFilter === "kauf" ? !!v.dort : true);
-  const box = $("#bringListe");
-  if (!sicht.length) {
-    box.replaceChildren(h("p", { class: "leer" },
-      !alle.length ? "Die Liste ist noch leer. Was darf auf keinen Fall fehlen?"
-      : bringFilter === "offen" ? "Alles verteilt. Es bleibt nichts offen."
-      : bringFilter === "kauf" ? "Die Einkaufsliste ist leer. Wähl beim Eintragen „Kaufen wir dort“."
-      : "Du hast dich noch für nichts eingetragen."));
-    return;
+  $("#bringZahl").textContent = alle.length ? alle.length + (alle.length === 1 ? " Eintrag" : " Einträge") + (offen ? ", " + offen + " noch ohne Namen" : ", alles verteilt") : "";
+  const meine = ich ? alle.filter(([, v]) => v.by === ich).map(([, v]) => v.t) : [];
+  $("#bringMeins").hidden = !ich;
+  $("#bringMeins").textContent = !ich ? "" : meine.length ? "Du bringst mit: " + meine.join(", ") : "Du hast dich noch für nichts eingetragen.";
+  // Wer gerade in eine neue Zeile tippt, behält Fokus und Cursor, auch wenn ein anderes Gerät etwas ändert.
+  const akt = document.activeElement, fokusKat = akt && akt.dataset ? akt.dataset.kat : null;
+  const pos = fokusKat ? [akt.selectionStart, akt.selectionEnd] : null;
+  const kat = (v) => (KATEGORIEN.some((x) => x.id === v.c) ? v.c : "sonst");
+  $("#bringListe").replaceChildren(...KATEGORIEN.flatMap((k) => [
+    h("h3", { class: "kat", style: "--k:" + k.farbe }, k.name),
+    h("table", { class: "tab" },
+      h("colgroup", {}, h("col", {}), h("col", { class: "c-wer" }), h("col", { class: "c-x" })),
+      h("thead", {}, h("tr", {}, h("th", {}, "Was"), h("th", {}, "Wer"), h("th", {}, h("span", { class: "sr" }, "Entfernen")))),
+      h("tbody", {}, alle.filter(([, v]) => kat(v) === k.id).map(([id, v]) => bringZeile(id, v)), neuZeile(k, alle)))]));
+  if (fokusKat) {
+    const f = document.querySelector('input[data-kat="' + fokusKat + '"]');
+    if (f) { f.focus(); try { f.setSelectionRange(pos[0], pos[1]); } catch (e) {} }
   }
-  const teile = [];
-  for (const k of KATEGORIEN) {
-    const items = sicht.filter(([, v]) => (v.c || "sonst") === k.id);
-    if (!items.length) continue;
-    teile.push(h("h3", { class: "kat", style: "--k:" + k.farbe }, k.name));
-    teile.push(h("ul", { class: "liste" }, items.map(([id, v]) => bringZeile(id, v))));
-  }
-  box.replaceChildren(...teile);
+}
+/* Auswahl "Wer": leer = noch offen, sonst ein Name. "vor Ort kaufen" bleibt als Wert erhalten. */
+function werSelect(wert, extraName) {
+  const namen = LEUTE.slice();
+  if (extraName && !namen.includes(extraName)) namen.push(extraName);   // alte Namen nicht verlieren
+  const sel = h("select", { class: "werwahl" },
+    h("option", { value: "" }, "–"),
+    namen.map((n) => h("option", { value: n }, n)),
+    h("option", { value: "__dort" }, "vor Ort kaufen"));
+  sel.value = wert;
+  return sel;
 }
 function bringZeile(id, v) {
   const pfad = "bring/" + id;
-  const setz = (teil) => store.aendere(pfad, Object.assign({ ok: null, by: null, dort: null }, teil));
-  const wer = (n) => setz({ by: n });
-  const extra = [];
-  if (!v.dort) extra.push(["Kaufen wir dort", () => setz({ dort: true })]);
-  if (v.by || v.dort) extra.push(["Wieder offen", () => setz({})]);
-  const waehle = () => namenDialog({ titel: "Wer bringt das mit?", hinweis: v.t, aktuell: v.by, wahl: wer, extra });
-  const haken = (text) => h("label", { class: "pack" },
-    h("input", { type: "checkbox", checked: !!v.ok, onchange: (e) => store.schreibe(pfad + "/ok", e.target.checked ? true : null) }), text);
-  return h("li", { class: v.ok ? "gepackt" : "" },
-    h("div", { class: "ding" }, textKnopf(pfad, v, "Eintrag ändern"),
-      v.von && h("small", {}, "eingetragen von " + v.von)),
-    v.dort
-      ? [haken("gekauft"),
-         h("button", { class: "traeger dort", type: "button", onclick: waehle, "aria-label": "Kaufen wir dort. Ändern" }, "kaufen wir dort")]
-    : v.by
-      ? [haken("eingepackt"),
-         h("button", { class: "traeger", type: "button", onclick: waehle, "aria-label": v.by + " bringt das mit. Ändern" }, v.by + " bringt's")]
-      : [h("button", { class: "btn klein", type: "button", onclick: () => mitName(() => wer(ich)) }, "Ich bring's"),
-         h("button", { class: "btn leise klein", type: "button", onclick: waehle }, "Jemand anderes")],
-    h("button", { class: "x", type: "button", "aria-label": v.t + " von der Liste nehmen",
-      onclick: () => loesche(pfad, v, "„" + v.t + "“ entfernt") }, "×"));
+  const sel = werSelect(v.dort ? "__dort" : v.by || "", v.by);
+  sel.classList.add(v.dort ? "dort" : v.by ? "hat" : "offen");
+  sel.setAttribute("aria-label", "Wer bringt " + v.t + " mit?");
+  sel.addEventListener("change", () => {
+    const x = sel.value;
+    store.aendere(pfad, { by: x && x !== "__dort" ? x : null, dort: x === "__dort" ? true : null });
+  });
+  return h("tr", {},
+    h("td", {}, h("button", { class: "text", type: "button", "aria-label": v.t + ". Ändern", onclick: () => bringAendern(pfad, v) }, h("span", {}, v.t))),
+    h("td", {}, sel),
+    h("td", {}, h("button", { class: "x", type: "button", "aria-label": v.t + " entfernen",
+      onclick: () => loesche(pfad, v, "„" + v.t + "“ entfernt") }, "×")));
+}
+/* Text und Kategorie eines Eintrags ändern, z. B. Getränke, die unter Essen gelandet sind */
+function bringAendern(pfad, v) {
+  const feld = h("input", { class: "feld", id: "dlgFeld", maxlength: "120" });
+  feld.value = v.t;
+  const katSel = h("select", { class: "feld", id: "dlgKat" }, KATEGORIEN.map((k) => h("option", { value: k.id }, k.name)));
+  katSel.value = KATEGORIEN.some((k) => k.id === v.c) ? v.c : "sonst";
+  const ok = h("button", { class: "btn", type: "button" }, "Speichern");
+  aktion(ok, feld, () => {
+    const t = feld.value.trim();
+    if (!t) { feld.focus(); return; }
+    dlg.close();
+    const neu = {};
+    if (t !== v.t) neu.t = t;
+    if (katSel.value !== v.c) neu.c = katSel.value;
+    if (Object.keys(neu).length) store.aendere(pfad, neu);
+  });
+  oeffne(
+    h("h3", { id: "dlgTitel" }, "Eintrag ändern"),
+    h("label", { for: "dlgFeld" }, "Was"), feld,
+    h("label", { for: "dlgKat" }, "Kategorie"), katSel,
+    h("div", { class: "dlg-fuss" },
+      h("button", { class: "btn leise", type: "button", onclick: () => dlg.close() }, "Abbrechen"), ok));
+  feld.focus();
+}
+const neuEntwurf = {};
+const glattText = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9äöüß]/g, "");
+function neuZeile(k, alle) {
+  const e = neuEntwurf[k.id] || (neuEntwurf[k.id] = { t: "", wer: "" });
+  const feld = h("input", { maxlength: "120", placeholder: k.id === "essen" ? "z. B. Raclette-Käse" : k.id === "trinken" ? "z. B. Glühwein" : "Neuer Eintrag",
+    "aria-label": "Was, neue Zeile in " + k.name, "data-kat": k.id, autocomplete: "off" });
+  feld.value = e.t;
+  const sel = werSelect(e.wer);
+  sel.setAttribute("aria-label", "Wer, neue Zeile in " + k.name);
+  const hinweis = h("p", { class: "doppelt", role: "status" });
+  const pruefe = () => {
+    const g = glattText(feld.value);
+    const treffer = g.length >= 3 ? alle.find(([, v]) => glattText(v.t) === g) : null;
+    hinweis.textContent = !treffer ? "" : "Steht schon in der Liste" + (treffer[1].by ? " (" + treffer[1].by + ")" : treffer[1].dort ? " (vor Ort kaufen)" : "") + ". Hinzufügen geht trotzdem.";
+  };
+  feld.addEventListener("input", () => { e.t = feld.value; pruefe(); });
+  sel.addEventListener("change", () => { e.wer = sel.value; });
+  pruefe();
+  const neu = () => {
+    const t = feld.value.trim();
+    if (!t) { feld.focus(); return; }
+    const x = sel.value;
+    const eintrag = { t, c: k.id, von: ich || null, ts: Date.now() };
+    if (x === "__dort") eintrag.dort = true; else if (x) eintrag.by = x;
+    neuEntwurf[k.id] = { t: "", wer: "" };
+    feld.value = ""; feld.focus();
+    store.schreibe("bring/" + neueId(), eintrag);
+  };
+  feld.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); neu(); } });
+  return h("tr", { class: "neuzeile" },
+    h("td", {}, feld, hinweis), h("td", {}, sel),
+    h("td", {}, h("button", { class: "plus", type: "button", "aria-label": "Zeile hinzufügen", onclick: neu }, "+")));
 }
 
 /* ---------- Essensplan ---------- */
