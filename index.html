@@ -158,14 +158,11 @@ select.feld{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmln
 .zimmer{display:grid;gap:16px;grid-template-columns:1fr}
 .zi h3{font-size:22px}
 .zi p{font-size:14px;color:var(--moos)}
-.rueckblick{display:grid;gap:8px 36px;grid-template-columns:1fr}
-.rb-gruppe h3{font-size:22px;margin:10px 0 6px}
-.rb-gruppe ol{margin:0;padding-left:1.7em}
-.rb-gruppe li{padding:6px 0 6px 4px;line-height:1.5;border-bottom:1px solid var(--linie)}
-.rb-gruppe li:last-child{border-bottom:0}
-.rb-gruppe li::marker{font-family:var(--serif);color:var(--lind-tief)}
-.rb-quelle{grid-column:1 / -1;font-size:15px;color:var(--moos);margin-top:10px}
-@media (min-width:900px){.rueckblick{grid-template-columns:1fr 1fr}}
+.pdf-karte{display:flex;align-items:center;gap:18px;padding:16px 18px;border:1.5px solid var(--linie);border-radius:14px;text-decoration:none;background:#fff;max-width:520px}
+.pdf-karte:hover{border-color:var(--tanne);background:var(--lind-hell)}
+.pdf-karte svg{width:44px;height:55px;flex:none}
+.pdf-karte b{display:block;font-size:18px;font-weight:600}
+.pdf-karte small{display:block;font-size:14px;color:var(--moos);margin-top:2px}
 .zi{display:flex;flex-direction:column}
 .zi .zi-info{font-size:15px;margin:2px 0 4px}
 .zi .bett{margin-top:auto}
@@ -487,7 +484,7 @@ body.tor-zu > header, body.tor-zu > section, body.tor-zu > main, body.tor-zu > f
 <section class="abschnitt" id="zimmer">
   <div class="wrap">
     <div class="kopf"><div><h2>Zimmer</h2>
-    <p class="lead">Vier Doppelzimmer auf drei Etagen, jedes mit Bad. Tipp ein Kissen an, um es zu belegen.</p></div>
+    <p class="lead">Vier Doppelzimmer auf drei Etagen. Tipp ein Kissen an, um es zu belegen.</p></div>
       <svg class="bild" viewBox="0 0 120 120" aria-hidden="true"><path d="M97 10a15 15 0 1 0 11 24 12 12 0 0 1-11-24z" fill="#E2A93B"/><circle cx="72" cy="22" r="2.2" fill="#FBFAF3"/><circle cx="58" cy="10" r="1.8" fill="#FBFAF3"/><ellipse cx="60" cy="104" rx="52" ry="8" fill="#FBFAF3"/><rect x="12" y="38" width="38" height="46" rx="9" fill="#1F3B2D"/><rect x="12" y="60" width="10" height="44" rx="3" fill="#1F3B2D"/><rect x="18" y="70" width="92" height="22" rx="5" fill="#FBFAF3"/><rect x="26" y="57" width="28" height="17" rx="8" fill="#FBFAF3"/><path d="M54 64h48a8 8 0 0 1 8 8v16H54z" fill="#B5302F"/><path d="M54 64h10v24H54z" fill="#8F2222"/><rect x="18" y="88" width="92" height="8" rx="3" fill="#1F3B2D"/><rect x="100" y="92" width="10" height="12" rx="3" fill="#1F3B2D"/></svg></div>
     <div class="blatt">
       <div class="zimmer" id="zimmerGrid"></div>
@@ -519,11 +516,13 @@ body.tor-zu > header, body.tor-zu > section, body.tor-zu > main, body.tor-zu > f
 <section class="abschnitt" id="rueckblick">
   <div class="wrap">
     <div class="kopf"><div><h2>Jahresrückblick</h2>
-    <p class="lead">Ein paar Fragen zum Vorbereiten. Lies sie dir vorher in Ruhe durch und such dir aus, worüber du erzählen magst. Niemand muss alles beantworten.</p></div>
+    <p class="lead">34 Fragen zum Vorbereiten. Lies sie dir vorher in Ruhe durch und such dir aus, worüber du erzählen magst. Niemand muss alles beantworten.</p></div>
       <svg class="bild" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="104" rx="52" ry="8" fill="#FBFAF3"/><rect x="22" y="26" width="62" height="76" rx="4" fill="#1F3B2D"/><rect x="28" y="26" width="56" height="76" rx="3" fill="#FBFAF3"/><path d="M36 42h38M36 54h38M36 66h30M36 78h34" stroke="#6F8B45" stroke-width="3.5" stroke-linecap="round"/><rect x="22" y="26" width="8" height="76" fill="#B5302F"/><path d="M98 22l8 8-34 46-11 4 3-11z" fill="#E2A93B"/><path d="M98 22l8 8-4 5-8-8z" fill="#8F2222"/><path d="M67 80l-3 3 1-4z" fill="#1F3B2D"/></svg></div>
     <div class="blatt rueckblick">
-      <div class="rb-gruppe"><h3>Erlebt</h3><ol><li value="1">Was war dein schönster Tag in diesem Jahr, und was hat ihn so gut gemacht?</li><li value="2">Wo warst du zum ersten Mal, oder was hast du zum ersten Mal ausprobiert?</li><li value="3">Welcher Moment hat dich am meisten überrascht?</li><li value="4">Worüber hast du am meisten gelacht?</li></ol></div><div class="rb-gruppe"><h3>Gelernt</h3><ol><li value="5">Was kannst du heute, was du vor einem Jahr noch nicht konntest?</li><li value="6">Welche Entscheidung würdest du genauso wieder treffen?</li><li value="7">Was würdest du beim nächsten Mal anders angehen?</li><li value="8">Welches Buch, welcher Film, Song oder Podcast ist bei dir hängen geblieben?</li></ol></div><div class="rb-gruppe"><h3>Menschen</h3><ol><li value="9">Wer hat dein Jahr besser gemacht, und weiß diese Person das?</li><li value="10">Welches Gespräch ist dir in Erinnerung geblieben?</li><li value="11">Mit wem möchtest du im neuen Jahr mehr Zeit verbringen?</li><li value="12">Wem möchtest du heute Danke sagen?</li></ol></div><div class="rb-gruppe"><h3>Schwieriges</h3><ol><li value="13">Was war anstrengender, als du gedacht hattest?</li><li value="14">Welche Sorge war am Ende kleiner als gedacht?</li><li value="15">Was hast du losgelassen, und wie geht es dir damit?</li></ol></div><div class="rb-gruppe"><h3>Ausblick</h3><ol><li value="16">Worauf freust du dich 2027 schon jetzt?</li><li value="17">Was möchtest du nächstes Jahr zum ersten Mal machen?</li><li value="18">Was soll genau so bleiben, wie es ist?</li><li value="19">Wenn wir nächstes Weihnachten wieder zusammensitzen: Was möchtest du dann erzählen können?</li></ol></div>
-      <p class="rb-quelle">Mehr Fragen zum Ausdrucken: <a href="https://www.zeitblueten.com/wp-content/uploads/zbl_reflexionsfragen-jahresrueckblick" target="_blank" rel="noopener">34 Reflexionsfragen von zeitblueten.com</a></p>
+      <a class="pdf-karte" href="https://www.zeitblueten.com/wp-content/uploads/zbl_reflexionsfragen-jahresrueckblick" target="_blank" rel="noopener">
+        <svg viewBox="0 0 48 60" aria-hidden="true"><path d="M4 2h28l12 12v42a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#FBFAF3" stroke="#1F3B2D" stroke-width="2.5"/><path d="M32 2v12h12" fill="none" stroke="#1F3B2D" stroke-width="2.5"/><rect x="2" y="34" width="34" height="14" rx="2" fill="#B5302F"/><text x="19" y="44.5" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-size="10" font-weight="700" fill="#FBFAF3">PDF</text></svg>
+        <span><b>34 Reflexionsfragen öffnen</b><small>Persönlicher Jahresrückblick, PDF von zeitblueten.com</small></span>
+      </a>
     </div>
   </div>
 </section>
@@ -1236,10 +1235,10 @@ function essenDialog(t, s, m) {
 const BETTEN = ["z1", "z2", "z3", "z4"].flatMap((z) => [z + "/a", z + "/b"]);
 /* Reihenfolge wie bisher: z1 bis z4. Nur die Beschriftung ist neu, die Belegung bleibt gespeichert wie sie ist. */
 const ZIMMER = [
-  { id: "z1", name: "Erdgeschoss",   info: "13 m², neben Wohnzimmer und Küche. Duschbad 7 m²" },
-  { id: "z2", name: "1. OG klein",   info: "14 m². Bad 7,5 m²" },
-  { id: "z3", name: "1. OG groß",    info: "19 m². Großes Bad 14 m²" },
-  { id: "z4", name: "Dachgeschoss",  info: "60 m² unter den Balken, mit Sofa, Sessel und Schreibtisch. Bad 9 m²" }
+  { id: "z1", name: "Erdgeschoss",   info: "Neben Wohnzimmer und Küche" },
+  { id: "z2", name: "1. OG klein",   info: "" },
+  { id: "z3", name: "1. OG groß",    info: "" },
+  { id: "z4", name: "Dachgeschoss",  info: "Unter den Balken, mit Sofa, Sessel und Schreibtisch" }
 ];
 function zeichneZimmer() {
   const zi = store.get().zimmer || {};
@@ -1247,7 +1246,7 @@ function zeichneZimmer() {
   $("#zimmerGrid").replaceChildren(...ZIMMER.map(({ id: z, name, info }) =>
     h("div", { class: "zi" },
       h("h3", {}, name),
-      h("p", { class: "zi-info" }, info),
+      info && h("p", { class: "zi-info" }, info),
       h("div", { class: "bett" }, ["a", "b"].map((s) => {
         const p = z + "/" + s, wer = belegt(p);
         return h("button", { class: "kissen" + (wer ? "" : " frei") + (wer && wer === ich ? " ich" : ""), type: "button",
