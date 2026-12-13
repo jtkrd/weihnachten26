@@ -193,9 +193,23 @@ select.feld{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmln
 .mahl.offen:hover{background:var(--lind-hell)}
 
 /* Zimmer */
-.zimmer{display:grid;gap:16px;grid-template-columns:1fr}
-.zi h3{font-size:22px}
+.zimmer{display:grid;gap:26px 16px;grid-template-columns:1fr}
+.zi h3{font-size:22px;margin-bottom:12px}
 .zi p{font-size:14px;color:var(--moos)}
+.pdf-karte{display:flex;align-items:center;gap:18px;padding:16px 18px;border:1.5px solid var(--linie);border-radius:14px;text-decoration:none;background:#fff;max-width:520px}
+.pdf-dlg{width:min(900px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;padding:0;overflow:hidden}
+.pdf-dlg[open]{display:flex;flex-direction:column}
+.pdf-kopf{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--linie)}
+.pdf-kopf b{flex:1;font-family:var(--serif);font-weight:400;font-size:20px}
+.pdf-kopf a{font-size:15px;color:var(--moos)}
+.pdf-dlg iframe{flex:1;width:100%;border:0;background:#fff}
+.pdf-karte:hover{border-color:var(--tanne);background:var(--lind-hell)}
+.pdf-karte svg{width:44px;height:55px;flex:none}
+.pdf-karte b{display:block;font-size:18px;font-weight:600}
+.pdf-karte small{display:block;font-size:14px;color:var(--moos);margin-top:2px}
+.zi{display:flex;flex-direction:column}
+.zi .zi-info{font-size:15px;margin:2px 0 4px}
+.zi .bett{margin-top:auto}
 .bett{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:12px;background:var(--tanne);border-radius:14px 14px 8px 8px;padding:10px 3px 3px}
 .kissen{background:var(--schnee);border:0;border-radius:10px 10px 5px 5px;min-height:84px;padding:8px;font-weight:600;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .kissen:hover{background:var(--lind-hell)}
@@ -408,6 +422,7 @@ body.tor-zu > header, body.tor-zu > section, body.tor-zu > main, body.tor-zu > f
       <a href="#essen">Essen</a>
       <a href="#zimmer">Zimmer</a>
       <a href="#programm">Programm</a>
+      <a href="#rueckblick">Rückblick</a>
       <a href="#kosten">Kosten</a>
       <a href="#haus">Das Haus</a>
       <a href="#infos">Infos</a>
@@ -497,7 +512,7 @@ body.tor-zu > header, body.tor-zu > section, body.tor-zu > main, body.tor-zu > f
 <section class="abschnitt" id="zimmer">
   <div class="wrap">
     <div class="kopf"><div><h2>Zimmer</h2>
-    <p class="lead">Vier Doppelzimmer, jedes mit eigenem Bad. Tipp ein Kissen an, um es zu belegen.</p></div>
+    <p class="lead">Vier Doppelzimmer auf drei Etagen. Tipp ein Kissen an, um es zu belegen.</p></div>
       <svg class="bild" viewBox="0 0 120 120" aria-hidden="true"><path d="M97 10a15 15 0 1 0 11 24 12 12 0 0 1-11-24z" fill="#E2A93B"/><circle cx="72" cy="22" r="2.2" fill="#FBFAF3"/><circle cx="58" cy="10" r="1.8" fill="#FBFAF3"/><ellipse cx="60" cy="104" rx="52" ry="8" fill="#FBFAF3"/><rect x="12" y="38" width="38" height="46" rx="9" fill="#1F3B2D"/><rect x="12" y="60" width="10" height="44" rx="3" fill="#1F3B2D"/><rect x="18" y="70" width="92" height="22" rx="5" fill="#FBFAF3"/><rect x="26" y="57" width="28" height="17" rx="8" fill="#FBFAF3"/><path d="M54 64h48a8 8 0 0 1 8 8v16H54z" fill="#B5302F"/><path d="M54 64h10v24H54z" fill="#8F2222"/><rect x="18" y="88" width="92" height="8" rx="3" fill="#1F3B2D"/><rect x="100" y="92" width="10" height="12" rx="3" fill="#1F3B2D"/></svg></div>
     <div class="blatt">
       <div class="zimmer" id="zimmerGrid"></div>
@@ -522,6 +537,20 @@ body.tor-zu > header, body.tor-zu > section, body.tor-zu > main, body.tor-zu > f
         <p>Noch ohne Idee? Antippen übernimmt den Vorschlag:</p>
         <div class="chips" id="vorschlagChips"></div>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="abschnitt" id="rueckblick">
+  <div class="wrap">
+    <div class="kopf"><div><h2>Jahresrückblick</h2>
+    <p class="lead">34 Fragen zum Vorbereiten. Lies sie dir vorher in Ruhe durch und such dir aus, worüber du erzählen magst. Niemand muss alles beantworten.</p></div>
+      <svg class="bild" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="104" rx="52" ry="8" fill="#FBFAF3"/><rect x="22" y="26" width="62" height="76" rx="4" fill="#1F3B2D"/><rect x="28" y="26" width="56" height="76" rx="3" fill="#FBFAF3"/><path d="M36 42h38M36 54h38M36 66h30M36 78h34" stroke="#6F8B45" stroke-width="3.5" stroke-linecap="round"/><rect x="22" y="26" width="8" height="76" fill="#B5302F"/><path d="M98 22l8 8-34 46-11 4 3-11z" fill="#E2A93B"/><path d="M98 22l8 8-4 5-8-8z" fill="#8F2222"/><path d="M67 80l-3 3 1-4z" fill="#1F3B2D"/></svg></div>
+    <div class="blatt rueckblick">
+      <a class="pdf-karte" href="https://www.zeitblueten.com/wp-content/uploads/zbl_reflexionsfragen-jahresrueckblick" target="_blank" rel="noopener">
+        <svg viewBox="0 0 48 60" aria-hidden="true"><path d="M4 2h28l12 12v42a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#FBFAF3" stroke="#1F3B2D" stroke-width="2.5"/><path d="M32 2v12h12" fill="none" stroke="#1F3B2D" stroke-width="2.5"/><rect x="2" y="34" width="34" height="14" rx="2" fill="#B5302F"/><text x="19" y="44.5" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-size="10" font-weight="700" fill="#FBFAF3">PDF</text></svg>
+        <span><b>34 Reflexionsfragen öffnen</b><small>Persönlicher Jahresrückblick, PDF von zeitblueten.com</small></span>
+      </a>
     </div>
   </div>
 </section>
@@ -607,6 +636,10 @@ body.tor-zu > header, body.tor-zu > section, body.tor-zu > main, body.tor-zu > f
 </footer>
 
 <dialog id="dlg" aria-labelledby="dlgTitel"></dialog>
+<dialog id="pdfDlg" class="pdf-dlg" aria-label="Reflexionsfragen">
+  <div class="pdf-kopf"><b>34 Reflexionsfragen</b><a id="pdfNeu" target="_blank" rel="noopener">In neuem Tab öffnen</a><button class="btn klein" type="button" id="pdfZu">Schließen</button></div>
+  <iframe id="pdfRahmen" title="Reflexionsfragen als PDF"></iframe>
+</dialog>
 <div class="leiste" id="leiste" role="status" aria-live="polite" hidden><span id="leisteText"></span><button type="button" id="leisteBtn" hidden>Neu laden</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" id="toastBtn">Rückgängig</button></div>
 
@@ -1271,18 +1304,26 @@ function essenDialog(t, s, m) {
 
 /* ---------- Zimmer ---------- */
 const BETTEN = ["z1", "z2", "z3", "z4"].flatMap((z) => [z + "/a", z + "/b"]);
+/* Reihenfolge wie bisher: z1 bis z4. Nur die Beschriftung ist neu, die Belegung bleibt gespeichert wie sie ist. */
+const ZIMMER = [
+  { id: "z1", name: "Erdgeschoss",   info: "" },
+  { id: "z2", name: "1. OG klein",   info: "" },
+  { id: "z3", name: "1. OG groß",    info: "" },
+  { id: "z4", name: "Dachgeschoss",  info: "" }
+];
 function zeichneZimmer() {
   const zi = store.get().zimmer || {};
   const belegt = (p) => { const [z, s] = p.split("/"); return (zi[z] || {})[s] || null; };
-  $("#zimmerGrid").replaceChildren(...["z1", "z2", "z3", "z4"].map((z, i) =>
+  $("#zimmerGrid").replaceChildren(...ZIMMER.map(({ id: z, name, info }) =>
     h("div", { class: "zi" },
-      h("h3", {}, "Zimmer " + (i + 1)),
+      h("h3", {}, name),
+      info && h("p", { class: "zi-info" }, info),
       h("div", { class: "bett" }, ["a", "b"].map((s) => {
         const p = z + "/" + s, wer = belegt(p);
         return h("button", { class: "kissen" + (wer ? "" : " frei") + (wer && wer === ich ? " ich" : ""), type: "button",
-          "aria-label": "Zimmer " + (i + 1) + ", " + (s === "a" ? "linke" : "rechte") + " Seite: " + (wer || "frei"),
+          "aria-label": name + ", " + (s === "a" ? "linke" : "rechte") + " Seite: " + (wer || "frei"),
           onclick: () => namenDialog({
-            titel: "Wer schläft hier?", hinweis: "Zimmer " + (i + 1) + ", " + (s === "a" ? "linke" : "rechte") + " Seite",
+            titel: "Wer schläft hier?", hinweis: name + ", " + (s === "a" ? "linke" : "rechte") + " Seite",
             aktuell: wer,
             wahl: (n) => {            // altes Bett räumen und neues belegen in einem Schritt, mit dem Stand von jetzt
               const jetzt = store.get().zimmer || {}, neu = {};
@@ -1869,6 +1910,22 @@ $("#stammBtn").addEventListener("click", () => {
   $("#torDaten").value = JSON.stringify(s, null, 1);
   torBearbeiten = true; zeichneTor($("#status").dataset.roh);
 });
+
+/* ---------- Reflexionsfragen: am Rechner im Fenster auf der Seite, am Handy im neuen Tab ---------- */
+(function () {
+  const karte = $(".pdf-karte"), d = $("#pdfDlg");
+  if (!karte || !d) return;
+  const handy = matchMedia("(pointer: coarse)").matches;
+  $("#pdfNeu").href = karte.href;
+  karte.addEventListener("click", (e) => {
+    if (handy) return;                       // Handy-Browser zeigen eingebettete PDFs nicht zuverlässig an
+    e.preventDefault();
+    if ($("#pdfRahmen").getAttribute("src") !== karte.href) $("#pdfRahmen").src = karte.href;
+    d.showModal();
+  });
+  $("#pdfZu").addEventListener("click", () => d.close());
+  d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+})();
 
 /* ---------- alles zusammen ---------- */
 function zeichneAlles() {
