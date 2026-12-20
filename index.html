@@ -69,7 +69,7 @@ a{color:inherit}
 .karte-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
 .karte-kopf h2{font-size:22px;color:var(--schnee)}
 .uhr{font-variant-numeric:tabular-nums;font-weight:600;color:var(--kerze)}
-.autos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.autos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 14px;margin-top:10px}
 .auto{border-top:4px solid var(--c);padding-top:10px}
 .auto h3{font-size:19px;color:var(--schnee)}
 .auto .wer-faehrt{font-size:15px;color:var(--lind-hell);margin-top:2px}
@@ -446,33 +446,14 @@ body.tor-zu > header, body.tor-zu > section, body.tor-zu > main, body.tor-zu > f
 
     <div class="karte">
       <div class="karte-kopf">
-        <h2>Zwei Autos, ein Ziel</h2>
+        <h2 id="kartenTitel">Ein Ziel</h2>
         <span class="uhr" id="uhr" aria-live="off"></span>
       </div>
       <div class="karte-bild">
-        <svg id="karte" viewBox="0 0 560 600" role="img" aria-label="Karte mit den beiden Anfahrtsstrecken"></svg>
+        <svg id="karte" viewBox="0 0 600 600" role="img" aria-label="Karte mit den beiden Anfahrtsstrecken"></svg>
         <button class="nochmal" id="nochmal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>Noch mal fahren</button>
       </div>
-      <div class="autos">
-        <div class="auto" style="--c:var(--hagebutte)">
-          <h3 id="ortEssen"></h3>
-          <p class="wer-faehrt" id="werEssen"></p>
-          <p class="strecke" id="streckeEssen"></p>
-          <label for="abEssen">Abfahrt</label>
-          <input type="time" id="abEssen" data-auto="essen">
-          <p class="ankunft" id="anEssen"></p>
-          <a id="routeEssen" target="_blank" rel="noopener">Route in Google Maps</a>
-        </div>
-        <div class="auto" style="--c:var(--kerze)">
-          <h3 id="ortDietz"></h3>
-          <p class="wer-faehrt" id="werDietz"></p>
-          <p class="strecke" id="streckeDietz"></p>
-          <label for="abDietz">Abfahrt</label>
-          <input type="time" id="abDietz" data-auto="dietz">
-          <p class="ankunft" id="anDietz"></p>
-          <a id="routeDietz" target="_blank" rel="noopener">Route in Google Maps</a>
-        </div>
-      </div>
+      <div class="autos" id="autos"></div>
       <div class="karte-fuss">
         <p>Kilometer und Fahrzeiten sind geschätzt. Tragt eure Abfahrtszeit ein, dann zeigt die Karte, wer zuerst da ist.</p>
       </div>
@@ -707,7 +688,16 @@ const VORSCHLAEGE = [
   "Weinprobe im Hauskeller", "Ausflug zum Laacher See", "Nürburgring anschauen",
   "Bummel durch Mayen", "Weihnachtsfilm-Abend", "Plätzchen backen"
 ];
-const FAHRZEIT = { essen: 115, dietz: 115 };   // Minuten, geschätzt
+/* Autos kommen aus den Stammdaten (stamm.autos, Reihenfolge wie dort). Fahrzeit in Minuten: stamm.autos.<id>.minuten, sonst 115. */
+let AUTO_IDS = [];
+const FAHRZEIT = {};
+const AUTO_STIL = [
+  { farbe: "#B5302F", css: "var(--hagebutte)", dy: -11, label: [14, 5, "start"] },
+  { farbe: "#E2A93B", css: "var(--kerze)",     dy: 12,  label: [-14, 5, "end"] },
+  { farbe: "#C6D89C", css: "var(--lind)",      dy: 0,   label: [8, 25, "end"], versatz: [0, 5] },
+  { farbe: "#FBFAF3", css: "var(--schnee)",    dy: 24,  label: [14, 5, "start"], versatz: [5, 0] }
+];
+const stil = (i) => AUTO_STIL[i % AUTO_STIL.length];
 
 /* ---------- kleine Helfer ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -1657,9 +1647,12 @@ function baueKarte(k) {
   karte.replaceChildren(); ROUTEN = {};
   if (!k || !Array.isArray(k.ziel)) return;
   LIND = P(k.ziel[0], k.ziel[1]); ZIELNAME = k.zielName || "";
-  [["essen", "#B5302F", -11], ["dietz", "#E2A93B", 12]].forEach(([id, farbe, dy]) => {
-    if (Array.isArray(k[id]) && k[id].length > 1)
-      ROUTEN[id] = { farbe, name: (stamm().autos[id] || {}).ort || "", pts: k[id].map((p) => P(p[0], p[1])).concat([[LIND[0] + 20, LIND[1] + dy]]) };
+  AUTO_IDS.forEach((id, i) => {
+    if (!Array.isArray(k[id]) || k[id].length < 2) return;
+    const st = stil(i), [ox, oy] = st.versatz || [0, 0];
+    // Strecken, die sich eine Autobahn teilen, laufen leicht versetzt nebeneinander
+    const pts = k[id].map((p, j) => { const [x, y] = P(p[0], p[1]); return j ? [x + ox, y + oy] : [x, y]; });
+    ROUTEN[id] = { farbe: st.farbe, stil: st, name: (stamm().autos[id] || {}).ort || "", pts: pts.concat([[LIND[0] + 20, LIND[1] + st.dy]]) };
   });
   // Höhenringe rund ums Ziel, ganz leise
   [34, 62, 92].forEach((r) => karte.append(svg("circle", { cx: LIND[0] - 6, cy: LIND[1] - 8, r, fill: "none", stroke: "#2C5240", "stroke-width": 1.5 })));
@@ -1693,8 +1686,8 @@ function baueKarte(k) {
     karte.append(svg("text", { ...txt, x: X(lo) + dx, y: Y(la) + dy, "font-size": 13, fill: "#DCE8BE", opacity: .8, "text-anchor": anker }, t));
   });
   // Startpunkte
-  [["essen", 14, 5, "start"], ["dietz", -14, 5, "end"]].forEach(([id, dx, dy, anker]) => {
-    if (!ROUTEN[id]) return;
+  Object.keys(ROUTEN).forEach((id) => {
+    const [dx, dy, anker] = ROUTEN[id].stil.label;
     const t = ROUTEN[id].name, [x, y] = ROUTEN[id].pts[0];
     karte.append(svg("circle", { cx: x, cy: y, r: 7, fill: ROUTEN[id].farbe, stroke: "#FBFAF3", "stroke-width": 2 }));
     karte.append(svg("text", { ...txt, x: x + dx, y: y + dy, "font-size": 16, "font-weight": 700, fill: "#FBFAF3", "text-anchor": anker }, t));
@@ -1722,8 +1715,9 @@ function baueKarte(k) {
 const zuMin = (hhmm) => { const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || ""); return m ? +m[1] * 60 + +m[2] : null; };
 const zuUhr = (min) => { const m = ((Math.round(min) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
 function abfahrten() {
-  const a = store.get().autos || {};
-  return { essen: zuMin((a.essen || {}).ab), dietz: zuMin((a.dietz || {}).ab) };
+  const a = store.get().autos || {}, o = {};
+  AUTO_IDS.forEach((id) => { o[id] = zuMin((a[id] || {}).ab); });
+  return o;
 }
 function stelle(t, ab) {           // t = Uhrzeit in Minuten
   for (const [id, r] of Object.entries(ROUTEN)) {
@@ -1735,17 +1729,23 @@ function stelle(t, ab) {           // t = Uhrzeit in Minuten
 }
 let lauf = 0;
 function fahre() {
-  if (!ROUTEN.essen || !ROUTEN.dietz || !$("#zielRing")) return;
+  const ids = Object.keys(ROUTEN);
+  if (ids.length < 1 || !$("#zielRing")) return;
   const roh = abfahrten();
-  const beide = roh.essen != null && roh.dietz != null;
-  const ab = { essen: roh.essen ?? roh.dietz ?? 600, dietz: roh.dietz ?? roh.essen ?? 600 };
-  const an = { essen: ab.essen + FAHRZEIT.essen, dietz: ab.dietz + FAHRZEIT.dietz };
-  const t0 = Math.min(ab.essen, ab.dietz), t1 = Math.max(an.essen, an.dietz);
+  const bekannt = ids.filter((id) => roh[id] != null);
+  const alle = bekannt.length === ids.length;
+  const ersatz = bekannt.length ? roh[bekannt[0]] : 600;     // ohne Zeit: gemeinsamer Start fürs Bild
+  const ab = {}, an = {};
+  ids.forEach((id) => { ab[id] = roh[id] ?? ersatz; an[id] = ab[id] + FAHRZEIT[id]; });
+  const t0 = Math.min(...ids.map((id) => ab[id])), t1 = Math.max(...ids.map((id) => an[id]));
   const fertig = () => {
     stelle(t1, ab);
     $("#zielRing").setAttribute("opacity", 1);
-    $("#uhr").textContent = !beide ? "" : an.essen === an.dietz ? "Gleichzeitig da, um " + zuUhr(an.essen) + " Uhr"
-      : "Zuerst da: " + (an.essen < an.dietz ? ROUTEN.essen.name : ROUTEN.dietz.name) + ", um " + zuUhr(Math.min(an.essen, an.dietz)) + " Uhr";
+    if (!alle || ids.length < 2) { $("#uhr").textContent = ""; return; }
+    const erst = Math.min(...ids.map((id) => an[id]));
+    const zuerst = ids.filter((id) => an[id] === erst);
+    $("#uhr").textContent = zuerst.length === ids.length ? "Alle gleichzeitig da, um " + zuUhr(erst) + " Uhr"
+      : "Zuerst da: " + zuerst.map((id) => ROUTEN[id].name).join(" und ") + ", um " + zuUhr(erst) + " Uhr";
   };
   const meins = ++lauf;
   if (reduziert) return fertig();
@@ -1756,21 +1756,39 @@ function fahre() {
     const q = Math.min(1, (jetzt - start) / dauer);
     const t = t0 + (t1 - t0) * q;
     stelle(t, ab);
-    $("#uhr").textContent = beide ? zuUhr(t) + " Uhr" : "";
+    $("#uhr").textContent = alle ? zuUhr(t) + " Uhr" : "";
     q < 1 ? requestAnimationFrame(schritt) : fertig();
   })(start);
 }
+const AUTO_EL = {};
+function baueAutos(s) {
+  const haus = s.haus || {}, enc = encodeURIComponent;
+  const zahl = ["Kein Auto", "Ein Auto", "Zwei Autos", "Drei Autos", "Vier Autos", "Fünf Autos"][AUTO_IDS.length] || AUTO_IDS.length + " Autos";
+  $("#kartenTitel").textContent = zahl + ", ein Ziel";
+  $("#autos").replaceChildren(...AUTO_IDS.map((id, i) => {
+    const a = s.autos[id] || {};
+    const feld = h("input", { type: "time", id: "ab-" + id });
+    feld.addEventListener("change", () => store.schreibe("autos/" + id + "/ab", feld.value || null).then(fahre));
+    const an = h("p", { class: "ankunft" });
+    AUTO_EL[id] = { feld, an };
+    return h("div", { class: "auto", style: "--c:" + stil(i).css },
+      h("h3", {}, a.ort ? "Aus " + a.ort : ""),
+      a.wer && h("p", { class: "wer-faehrt" }, a.wer),
+      a.strecke && h("p", { class: "strecke" }, a.strecke),
+      h("label", { for: "ab-" + id }, "Abfahrt"), feld, an,
+      a.ort && haus.adresse && h("a", { target: "_blank", rel: "noopener",
+        href: "https://www.google.com/maps/dir/?api=1&origin=" + enc(a.ort) + "&destination=" + enc(haus.adresse) + "&travelmode=driving" }, "Route in Google Maps"));
+  }));
+  zeichneAutos();
+}
 function zeichneAutos() {
   const roh = abfahrten();
-  [["essen", "#abEssen", "#anEssen"], ["dietz", "#abDietz", "#anDietz"]].forEach(([id, feld, aus]) => {
-    const f = $(feld);
-    if (document.activeElement !== f) f.value = roh[id] != null ? zuUhr(roh[id]) : "";
-    $(aus).textContent = roh[id] != null ? "Ankunft ca. " + zuUhr(roh[id] + FAHRZEIT[id]) + " Uhr" : "Noch keine Abfahrtszeit";
+  AUTO_IDS.forEach((id) => {
+    const el = AUTO_EL[id]; if (!el) return;
+    if (document.activeElement !== el.feld) el.feld.value = roh[id] != null ? zuUhr(roh[id]) : "";
+    el.an.textContent = roh[id] != null ? "Ankunft ca. " + zuUhr(roh[id] + FAHRZEIT[id]) + " Uhr" : "Noch keine Abfahrtszeit";
   });
 }
-document.querySelectorAll("input[data-auto]").forEach((f) => f.addEventListener("change", () => {
-  store.schreibe("autos/" + f.dataset.auto + "/ab", f.value || null).then(fahre);
-}));
 $("#nochmal").addEventListener("click", fahre);
 
 /* ---------- Schnee ---------- */
@@ -1812,15 +1830,9 @@ function zeichneStamm() {
   $("#seitenTitel").textContent = s.titel || "Weihnachten 2026";
   $("#untertitel").textContent = s.untertitel || "";
   const haus = s.haus || {}, enc = encodeURIComponent;
-  [["essen", "Essen"], ["dietz", "Dietz"]].forEach(([id, El]) => {
-    const a = s.autos[id] || {};
-    $("#ort" + El).textContent = a.ort ? "Aus " + a.ort : "";
-    $("#wer" + El).textContent = a.wer || "";
-    $("#strecke" + El).textContent = a.strecke || "";
-    const link = $("#route" + El);
-    link.hidden = !(a.ort && haus.adresse);
-    if (!link.hidden) link.href = "https://www.google.com/maps/dir/?api=1&origin=" + enc(a.ort) + "&destination=" + enc(haus.adresse) + "&travelmode=driving";
-  });
+  AUTO_IDS = Object.keys(s.autos || {});
+  AUTO_IDS.forEach((id) => { FAHRZEIT[id] = Number((s.autos[id] || {}).minuten) > 0 ? Number(s.autos[id].minuten) : 115; });
+  baueAutos(s);
   $("#hausZeile").textContent = haus.zeile || "";
   const tel = String(haus.tel || "").replace(/[^0-9+]/g, "").replace(/^0/, "+49");
   $("#kontakt").hidden = !(haus.gastgeber || haus.tel || haus.mail || haus.web);
