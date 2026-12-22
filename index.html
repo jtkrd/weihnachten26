@@ -254,6 +254,10 @@ select.feld{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmln
 .wlan .qr p,.wlan .tipp{font-size:14px;color:var(--moos)}
 .wlan .tipp{margin-top:12px}
 .wlan .feld{margin-top:4px}
+.wlan .zugang{margin-top:14px;padding-top:12px;border-top:1px solid var(--linie)}
+.wlan .zugang:first-of-type{border-top:0;padding-top:0}
+.wlan .zugang-titel{font-size:14px;font-weight:600;color:var(--moos)}
+.wlan .tuercode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:700;letter-spacing:.08em;margin-top:2px}
 .wlan label{display:block;font-weight:600;font-size:15px;margin-top:10px}
 .kontakt h3{font-size:24px;color:var(--lind)}
 .kontakt p{margin-top:8px}
@@ -1964,57 +1968,77 @@ $("#stammBtn").addEventListener("click", () => {
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
 })();
 
-/* ---------- WLAN: Name und Passwort liegen in stamm.wlan (Datenbank), nicht in dieser Datei ---------- */
+/* ---------- Tür und WLAN: liegen in stamm.tuer und stamm.wlan (Datenbank), nicht in dieser Datei ---------- */
 function wlanText(w) {               // Inhalt eines WLAN-QR-Codes, wie ihn Handykameras erkennen
   const esc = (t) => String(t).replace(/([\\;,:"])/g, "\\$1");
   return "WIFI:T:" + (w.typ || "WPA") + ";S:" + esc(w.name) + ";P:" + esc(w.passwort) + ";;";
 }
 let wlanGezeigt = null, wlanBearbeiten = false;
 function zeichneWlan() {
-  const s = stamm(), w = s && s.wlan && s.wlan.name ? s.wlan : null;
+  const s = stamm();
+  const w = s && s.wlan && s.wlan.name ? s.wlan : null;
+  const t = s && s.tuer && s.tuer.code ? s.tuer : null;
   const darf = store.live && ich && ich === ORGA;
-  const marke = JSON.stringify([w, darf, wlanBearbeiten]);
+  const marke = JSON.stringify([w, t, darf, wlanBearbeiten]);
   if (marke === wlanGezeigt) return;
   wlanGezeigt = marke;
   const box = $("#wlan");
-  box.hidden = !w && !darf;
+  box.hidden = !w && !t && !darf;
   if (box.hidden) return;
-  if (!w || wlanBearbeiten) {
-    const name = h("input", { class: "feld", id: "wlanName", autocomplete: "off", autocapitalize: "none", spellcheck: "false", placeholder: "Netzname" });
-    const pw = h("input", { class: "feld", id: "wlanPw", autocomplete: "off", autocapitalize: "none", spellcheck: "false", placeholder: "Passwort" });
-    name.value = w ? w.name : ""; pw.value = w ? w.passwort || "" : "";
+  if ((!w && !t) || wlanBearbeiten) {
+    const feld = (id, platz, wert) => { const f = h("input", { class: "feld", id, autocomplete: "off", autocapitalize: "none", spellcheck: "false", placeholder: platz }); f.value = wert || ""; return f; };
+    const code = feld("tuerCode", "z. B. 12 34 56", t && t.code);
+    const hinweis = feld("tuerHinweis", "z. B. danach Schlüsselsymbol drücken", t && t.hinweis);
+    const name = feld("wlanName", "Netzname", w && w.name);
+    const pw = feld("wlanPw", "Passwort", w && w.passwort);
     const fehler = h("p", { class: "fehler", role: "alert" });
     box.replaceChildren(
-      h("h3", {}, "WLAN"),
-      h("p", { class: "tipp" }, "Nur du siehst dieses Formular. Nach dem Speichern sehen alle Netz und Passwort."),
-      h("label", { for: "wlanName" }, "Netzname"), name,
-      h("label", { for: "wlanPw" }, "Passwort"), pw, fehler,
+      h("h3", {}, "Tür und WLAN"),
+      h("p", { class: "tipp" }, "Nur du siehst dieses Formular. Nach dem Speichern sehen alle mit dem Link die Angaben."),
+      h("label", { for: "tuerCode" }, "Türcode"), code,
+      h("label", { for: "tuerHinweis" }, "Hinweis zur Tür"), hinweis,
+      h("label", { for: "wlanName" }, "WLAN-Netzname"), name,
+      h("label", { for: "wlanPw" }, "WLAN-Passwort"), pw, fehler,
       h("div", { class: "knoepfe" },
         wlanBearbeiten && h("button", { class: "btn leise klein", type: "button", onclick: () => { wlanBearbeiten = false; zeichneWlan(); } }, "Abbrechen"),
         h("button", { class: "btn klein", type: "button", onclick: () => {
-          if (!name.value.trim()) { fehler.textContent = "Der Netzname fehlt."; name.focus(); return; }
+          if (!code.value.trim() && !name.value.trim()) { fehler.textContent = "Trag mindestens den Türcode oder das WLAN ein."; code.focus(); return; }
+          if (!name.value.trim() && pw.value) { fehler.textContent = "Zum WLAN-Passwort fehlt der Netzname."; name.focus(); return; }
           wlanBearbeiten = false;
-          store.schreibe("stamm/wlan", { name: name.value.trim(), passwort: pw.value, typ: pw.value ? "WPA" : "nopass" });
-        } }, "WLAN speichern")));
+          store.schreibe("stamm/tuer", code.value.trim() ? { code: code.value.trim(), hinweis: hinweis.value.trim() || null } : null);
+          store.schreibe("stamm/wlan", name.value.trim() ? { name: name.value.trim(), passwort: pw.value, typ: pw.value ? "WPA" : "nopass" } : null);
+        } }, "Speichern")));
     return;
   }
-  let qr = null;
-  try { const q = qrcode(0, "M"); q.addData(wlanText(w)); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) {}
-  const qrBox = h("div", { class: "qr" });
-  if (qr) { qrBox.innerHTML = qr; qrBox.append(h("p", {}, "Mit der Kamera eines anderen Geräts scannen, dann verbindet es sich direkt.")); }
-  box.replaceChildren(
-    h("h3", {}, "WLAN"),
-    h("dl", {},
-      h("dt", {}, "Netz"), h("dd", {}, w.name),
-      w.passwort ? [h("dt", {}, "Passwort"), h("dd", { class: "pw" }, w.passwort)] : null),
-    h("div", { class: "knoepfe" },
-      w.passwort && h("button", { class: "btn klein", type: "button", onclick: async () => {
-        try { await navigator.clipboard.writeText(w.passwort); toast("Passwort kopiert. Jetzt in den WLAN-Einstellungen „" + w.name + "“ wählen und einfügen."); }
-        catch (e) { toast("Kopieren ging nicht. Bitte das Passwort abtippen."); }
-      } }, "Passwort kopieren"),
-      darf && h("button", { class: "btn leise klein", type: "button", onclick: () => { wlanBearbeiten = true; zeichneWlan(); } }, "Ändern")),
-    h("p", { class: "tipp" }, "Am Handy: Passwort kopieren, dann in den Einstellungen unter WLAN das Netz „" + w.name + "“ antippen und einfügen."),
-    qr ? qrBox : null);
+  let qrBox = null;
+  if (w) {
+    try {
+      const q = qrcode(0, "M"); q.addData(wlanText(w)); q.make();
+      qrBox = h("div", { class: "qr" });
+      qrBox.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+      qrBox.append(h("p", {}, "Mit der Kamera eines anderen Geräts scannen, dann verbindet es sich direkt."));
+    } catch (e) { qrBox = null; }
+  }
+  box.replaceChildren(...[
+    h("h3", {}, t && w ? "Tür und WLAN" : t ? "Haustür" : "WLAN"),
+    t && h("div", { class: "zugang" },
+      h("p", { class: "zugang-titel" }, "Türcode"),
+      h("p", { class: "tuercode" }, t.code),
+      t.hinweis && h("p", { class: "tipp" }, t.hinweis)),
+    w && h("div", { class: "zugang" },
+      h("p", { class: "zugang-titel" }, "WLAN"),
+      h("dl", {},
+        h("dt", {}, "Netz"), h("dd", {}, w.name),
+        w.passwort ? [h("dt", {}, "Passwort"), h("dd", { class: "pw" }, w.passwort)] : null),
+      h("div", { class: "knoepfe" },
+        w.passwort && h("button", { class: "btn klein", type: "button", onclick: async () => {
+          try { await navigator.clipboard.writeText(w.passwort); toast("Passwort kopiert. Jetzt in den WLAN-Einstellungen „" + w.name + "“ wählen und einfügen."); }
+          catch (e) { toast("Kopieren ging nicht. Bitte das Passwort abtippen."); }
+        } }, "Passwort kopieren")),
+      h("p", { class: "tipp" }, "Am Handy: Passwort kopieren, dann in den Einstellungen unter WLAN das Netz „" + w.name + "“ antippen und einfügen."),
+      qrBox),
+    darf && h("div", { class: "knoepfe" }, h("button", { class: "btn leise klein", type: "button", onclick: () => { wlanBearbeiten = true; zeichneWlan(); } }, "Ändern"))
+  ].filter(Boolean));
 }
 
 /* ---------- alles zusammen ---------- */
